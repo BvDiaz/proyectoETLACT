@@ -1,0 +1,297 @@
+{
+  "endpoints": {
+    "estaciones": null,
+    "mediciones": null,
+    "variables": null
+  },
+  "log": [
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/estaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/estacion",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/stations",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/station",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/v1/estaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/v1/stations",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/sensores",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/sensors",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/dispositivos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/devices",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/nodos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/nodes",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/monitor/estaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/monitor/api/estaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/rest/estaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/listaEstaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "estaciones",
+      "ruta": "/api/getEstaciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/mediciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/medicion",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/measurements",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/data",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/datos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/lecturas",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/readings",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/registros",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/v1/data",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/v1/mediciones",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/monitor/datos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/monitor/api/datos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/rest/datos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/getDatos",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "mediciones",
+      "ruta": "/api/historico",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "variables",
+      "ruta": "/api/variables",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "variables",
+      "ruta": "/api/parametros",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "variables",
+      "ruta": "/api/parameters",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    },
+    {
+      "tipo": "variables",
+      "ruta": "/api/v1/variables",
+      "estado": 200,
+      "registros": 0,
+      "detalle": "responde pero no es JSON",
+      "origen": "candidata"
+    }
+  ]
+}

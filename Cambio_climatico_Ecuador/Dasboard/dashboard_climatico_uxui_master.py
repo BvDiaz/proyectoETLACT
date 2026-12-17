@@ -1,0 +1,1577 @@
+import streamlit as st
+import json
+import requests
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+from pathlib import Path
+from datetime import date
+import sys
+
+
+# ==========================================
+# UX/UI MASTER THEME
+# ==========================================
+PRIMARY = "#0F766E"
+PRIMARY_DARK = "#115E59"
+ACCENT = "#F59E0B"
+DANGER = "#DC2626"
+WARNING = "#D97706"
+SUCCESS = "#059669"
+INK = "#0F172A"
+MUTED = "#64748B"
+SURFACE = "#FFFFFF"
+SOFT_BG = "#F5F8F7"
+BORDER = "#DDE7E4"
+
+
+def apply_professional_theme():
+    """Aplica una capa visual profesional para dashboards climáticos."""
+    px.defaults.template = "plotly_white"
+    st.markdown(
+        f"""
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+            html, body, [class*="css"] {{
+                font-family: 'Inter', 'Segoe UI', sans-serif;
+            }}
+
+            .stApp {{
+                background:
+                    radial-gradient(circle at top left, rgba(15,118,110,0.12), transparent 28rem),
+                    linear-gradient(180deg, #F7FBFA 0%, #EEF6F3 48%, #F8FAFC 100%);
+                color: {INK};
+            }}
+
+            .block-container {{
+                padding-top: 1.4rem;
+                padding-bottom: 3rem;
+                max-width: 1440px;
+            }}
+
+            [data-testid="stSidebar"] {{
+                background: linear-gradient(180deg, #073B3A 0%, #0F766E 55%, #134E4A 100%);
+                border-right: 1px solid rgba(255,255,255,0.12);
+            }}
+
+            [data-testid="stSidebar"] * {{
+                color: #ECFEFF !important;
+            }}
+
+            [data-testid="stSidebar"] input,
+            [data-testid="stSidebar"] textarea,
+            [data-testid="stSidebar"] [data-baseweb="select"] * {{
+                color: {INK} !important;
+            }}
+
+            [data-testid="stSidebar"] .stButton > button {{
+                background: #ECFEFF;
+                color: {PRIMARY_DARK} !important;
+                border: 0;
+                border-radius: 14px;
+                font-weight: 800;
+                box-shadow: 0 12px 24px rgba(0,0,0,0.20);
+            }}
+
+            [data-testid="stSidebar"] .stSlider [data-baseweb="slider"] div {{
+                color: #ECFEFF !important;
+            }}
+
+            h1, h2, h3, h4 {{
+                color: {INK};
+                letter-spacing: -0.03em;
+            }}
+
+            div[data-testid="stMetric"] {{
+                background: rgba(255,255,255,0.90);
+                border: 1px solid {BORDER};
+                border-radius: 18px;
+                padding: 16px 18px;
+                box-shadow: 0 14px 35px rgba(15, 23, 42, 0.06);
+            }}
+
+            div[data-testid="stMetricValue"] {{
+                color: {PRIMARY_DARK};
+                font-weight: 800;
+            }}
+
+            div[data-testid="stExpander"] {{
+                border: 1px solid {BORDER};
+                border-radius: 18px;
+                overflow: hidden;
+                background: rgba(255,255,255,0.78);
+            }}
+
+            .stTabs [data-baseweb="tab-list"] {{
+                gap: 0.5rem;
+                background: rgba(255,255,255,0.72);
+                padding: 0.45rem;
+                border: 1px solid {BORDER};
+                border-radius: 18px;
+            }}
+
+            .stTabs [data-baseweb="tab"] {{
+                border-radius: 14px;
+                padding: 0.75rem 1rem;
+                font-weight: 700;
+            }}
+
+            .stTabs [aria-selected="true"] {{
+                background: linear-gradient(135deg, {PRIMARY} 0%, #14B8A6 100%);
+                color: white !important;
+            }}
+
+            .stDownloadButton > button, .stLinkButton > a {{
+                border-radius: 14px !important;
+                border: 1px solid rgba(15,118,110,0.20) !important;
+                font-weight: 800 !important;
+            }}
+
+            .hero-card {{
+                position: relative;
+                overflow: hidden;
+                border-radius: 28px;
+                padding: 30px 34px;
+                margin-bottom: 1.2rem;
+                color: white;
+                background:
+                    linear-gradient(135deg, rgba(6,78,59,0.97) 0%, rgba(15,118,110,0.95) 48%, rgba(20,184,166,0.88) 100%),
+                    url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=70');
+                background-size: cover;
+                background-position: center;
+                box-shadow: 0 30px 70px rgba(15, 118, 110, 0.26);
+            }}
+
+            .hero-card:after {{
+                content: "";
+                position: absolute;
+                width: 320px;
+                height: 320px;
+                right: -90px;
+                top: -110px;
+                border-radius: 50%;
+                background: rgba(255,255,255,0.16);
+            }}
+
+            .hero-eyebrow {{
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 12px;
+                border-radius: 999px;
+                background: rgba(255,255,255,0.16);
+                border: 1px solid rgba(255,255,255,0.24);
+                font-size: 0.82rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+            }}
+
+            .hero-title {{
+                position: relative;
+                z-index: 1;
+                max-width: 850px;
+                margin: 18px 0 8px 0;
+                font-size: clamp(2rem, 4vw, 3.5rem);
+                line-height: 1.02;
+                font-weight: 850;
+                letter-spacing: -0.055em;
+            }}
+
+            .hero-subtitle {{
+                position: relative;
+                z-index: 1;
+                max-width: 860px;
+                color: rgba(255,255,255,0.86);
+                font-size: 1.05rem;
+                line-height: 1.65;
+                margin-bottom: 20px;
+            }}
+
+            .hero-chips {{
+                position: relative;
+                z-index: 1;
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }}
+
+            .chip {{
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px 12px;
+                border-radius: 999px;
+                background: rgba(255,255,255,0.16);
+                border: 1px solid rgba(255,255,255,0.22);
+                color: white;
+                font-weight: 700;
+                font-size: 0.88rem;
+            }}
+
+            .section-title {{
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                gap: 1rem;
+                margin: 1.35rem 0 0.75rem 0;
+            }}
+
+            .section-title h2, .section-title h3 {{
+                margin:0;
+            }}
+
+            .section-kicker {{
+                color: {PRIMARY_DARK};
+                font-size: 0.82rem;
+                font-weight: 850;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }}
+
+            .glass-card {{
+                background: rgba(255,255,255,0.88);
+                border: 1px solid rgba(221,231,228,0.95);
+                border-radius: 22px;
+                padding: 18px 18px;
+                box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+            }}
+
+            .kpi-card {{
+                min-height: 138px;
+                background: rgba(255,255,255,0.92);
+                border: 1px solid rgba(221,231,228,0.96);
+                border-radius: 22px;
+                padding: 18px;
+                box-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+            }}
+
+            .kpi-label {{
+                color: {MUTED};
+                font-size: 0.86rem;
+                font-weight: 800;
+                margin-bottom: 8px;
+            }}
+
+            .kpi-value {{
+                color: {INK};
+                font-size: 2rem;
+                line-height: 1.0;
+                font-weight: 850;
+                letter-spacing: -0.05em;
+            }}
+
+            .kpi-caption {{
+                color: {MUTED};
+                margin-top: 10px;
+                font-size: 0.86rem;
+                line-height: 1.45;
+            }}
+
+            .status-grid {{
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+                margin: 0.4rem 0 1rem 0;
+            }}
+
+            .source-card {{
+                background: rgba(255,255,255,0.90);
+                border: 1px solid {BORDER};
+                border-radius: 20px;
+                padding: 15px 16px;
+                box-shadow: 0 16px 38px rgba(15,23,42,0.06);
+            }}
+
+            .source-title {{
+                display:flex;
+                align-items:center;
+                gap: 8px;
+                font-weight: 850;
+                color: {INK};
+                margin-bottom: 5px;
+            }}
+
+            .source-caption {{
+                color: {MUTED};
+                font-size: 0.84rem;
+                line-height: 1.35;
+            }}
+
+            .pulse-dot {{
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: {SUCCESS};
+                box-shadow: 0 0 0 6px rgba(5,150,105,0.12);
+            }}
+
+            .insight {{
+                border-radius: 18px;
+                padding: 14px 16px;
+                border: 1px solid rgba(15,118,110,0.15);
+                background: linear-gradient(135deg, rgba(240,253,250,0.96), rgba(255,255,255,0.95));
+                color: {INK};
+                margin: 0.7rem 0 1rem 0;
+                font-weight: 600;
+            }}
+
+            .alert-high {{ border-left: 6px solid {DANGER}; }}
+            .alert-medium {{ border-left: 6px solid {WARNING}; }}
+            .alert-low {{ border-left: 6px solid {SUCCESS}; }}
+
+            .sidebar-brand {{
+                padding: 0.4rem 0 0.7rem 0;
+            }}
+
+            .sidebar-brand-title {{
+                font-size: 1.25rem;
+                font-weight: 850;
+                letter-spacing: -0.04em;
+                color: white !important;
+            }}
+
+            .sidebar-brand-caption {{
+                color: rgba(236,254,255,0.74) !important;
+                font-size: 0.84rem;
+                line-height: 1.35;
+                margin-top: 4px;
+            }}
+
+            @media (max-width: 900px) {{
+                .status-grid {{ grid-template-columns: 1fr; }}
+                .hero-card {{ padding: 24px; }}
+            }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero():
+    """Encabezado principal con narrativa de producto."""
+    st.markdown(
+        """
+        <div class="hero-card">
+            <div class="hero-eyebrow">🌎 Observatorio climático integrado</div>
+            <div class="hero-title">Sistema Hidrometeorológico para decisiones rápidas y confiables</div>
+            <div class="hero-subtitle">
+                Monitoreo sincronizado de temperatura, precipitación, lluvia, sequía y alertas hidrológicas.
+                La interfaz prioriza lectura rápida, mapas operativos y descarga inmediata de evidencia técnica.
+            </div>
+            <div class="hero-chips">
+                <span class="chip">🌍 Open-Meteo</span>
+                <span class="chip">🗺️ Windy</span>
+                <span class="chip">🇪🇨 GEOGLOWS Ecuador</span>
+                <span class="chip">⬇️ CSV / JSON</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_section_header(title, subtitle=None, kicker="Panel operativo"):
+    """Título de sección con jerarquía visual consistente."""
+    subtitle_html = f"<p style='margin:6px 0 0 0;color:{MUTED};line-height:1.5'>{subtitle}</p>" if subtitle else ""
+    st.markdown(
+        f"""
+        <div class="section-title">
+            <div>
+                <div class="section-kicker">{kicker}</div>
+                <h2>{title}</h2>
+                {subtitle_html}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def metric_card(label, value, caption="", icon="", alert_level="low"):
+    """Tarjeta KPI compacta con icono y texto auxiliar."""
+    st.markdown(
+        f"""
+        <div class="kpi-card alert-{alert_level}">
+            <div class="kpi-label">{icon} {label}</div>
+            <div class="kpi-value">{value}</div>
+            <div class="kpi-caption">{caption}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def insight_box(message, level="low"):
+    """Mensaje destacado para diagnóstico climático."""
+    st.markdown(
+        f"<div class='insight alert-{level}'>{message}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def style_plotly(fig, height=None):
+    """Estiliza gráficos Plotly para una experiencia visual homogénea."""
+    fig.update_layout(
+        template="plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.70)",
+        font=dict(family="Inter, Segoe UI, sans-serif", color=INK),
+        hovermode="x unified",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            bgcolor="rgba(255,255,255,0)",
+        ),
+        margin=dict(l=24, r=24, t=58, b=24),
+        title=dict(font=dict(size=18, color=INK)),
+    )
+    if height:
+        fig.update_layout(height=height)
+    fig.update_xaxes(gridcolor="rgba(100,116,139,0.16)", zeroline=False)
+    fig.update_yaxes(gridcolor="rgba(100,116,139,0.16)", zeroline=False)
+    return fig
+
+
+
+def dataframe_to_csv_bytes(df):
+    """Convierte un DataFrame en bytes CSV con codificación compatible con Excel."""
+    return df.to_csv(index=False).encode("utf-8-sig")
+
+
+def json_to_bytes(data):
+    """Convierte diccionarios/listas en JSON descargable."""
+    return json.dumps(data, ensure_ascii=False, indent=2, default=str).encode("utf-8")
+
+
+def json_to_flat_dataframe(data, dataset_name="root"):
+    """
+    Convierte un JSON anidado en una tabla plana.
+
+    Funciona con diccionarios, listas de diccionarios, listas simples y
+    estructuras mixtas. Mantiene campos escalares como metadatos y crea
+    una columna `dataset` para identificar de qué bloque del JSON salió
+    cada fila.
+    """
+    rows = []
+
+    def is_scalar(value):
+        return not isinstance(value, (dict, list))
+
+    def walk(obj, path, context=None):
+        context = context or {}
+
+        if isinstance(obj, dict):
+            scalar_values = {k: v for k, v in obj.items() if is_scalar(v)}
+            nested_values = {k: v for k, v in obj.items() if not is_scalar(v)}
+            new_context = {**context, **scalar_values}
+
+            if not nested_values:
+                rows.append({"dataset": path, **new_context})
+            else:
+                for key, value in nested_values.items():
+                    walk(value, f"{path}.{key}", new_context)
+
+        elif isinstance(obj, list):
+            if not obj:
+                rows.append({"dataset": path, **context, "sin_datos": True})
+                return
+
+            for idx, item in enumerate(obj):
+                item_context = {**context, "indice": idx}
+                if isinstance(item, (dict, list)):
+                    walk(item, path, item_context)
+                else:
+                    rows.append({"dataset": path, **item_context, "valor": item})
+
+        else:
+            rows.append({"dataset": path, **context, "valor": obj})
+
+    walk(data, dataset_name)
+    df = pd.DataFrame(rows)
+
+    if df.empty:
+        return pd.DataFrame([{"dataset": dataset_name, "sin_datos": True}])
+
+    # Ordena columnas principales al inicio para facilitar lectura en Excel.
+    columnas_inicio = [c for c in ["dataset", "fuente", "fecha", "base_url", "indice"] if c in df.columns]
+    columnas_restantes = [c for c in df.columns if c not in columnas_inicio]
+    return df[columnas_inicio + columnas_restantes]
+
+
+def json_to_csv_bytes(data, dataset_name="root"):
+    """Convierte JSON anidado en CSV descargable."""
+    df = json_to_flat_dataframe(data, dataset_name=dataset_name)
+    return dataframe_to_csv_bytes(df)
+
+
+def params_tuple(params=None):
+    """Hace que los parámetros sean cacheables por Streamlit."""
+    return tuple(sorted((params or {}).items()))
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_json_cached(url, params=()):
+    """Consulta JSON desde una API externa y lo guarda 5 minutos en caché."""
+    response = requests.get(url, params=dict(params), timeout=20)
+    response.raise_for_status()
+    return response.json()
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_binary_cached(url, params=()):
+    """Consulta archivos CSV/GeoTIFF/binarios y los guarda 5 minutos en caché."""
+    response = requests.get(url, params=dict(params), timeout=30)
+    response.raise_for_status()
+    return response.content
+
+
+def build_open_meteo_url(latitud, longitud):
+    """Construye la consulta de Open-Meteo según la ubicación activa."""
+    return (
+        "https://api.open-meteo.com/v1/forecast?"
+        f"latitude={latitud}&longitude={longitud}"
+        "&current=temperature_2m,relative_humidity_2m,precipitation,rain"
+        "&hourly=temperature_2m,precipitation,rain,soil_moisture_0_to_10cm,soil_temperature_0cm"
+        "&past_days=7&forecast_days=1"
+    )
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def fetch_open_meteo_cached(latitud, longitud, refresh_key=0):
+    """Consulta Open-Meteo. Cambios en ubicación o refresh_key actualizan los datos."""
+    url = build_open_meteo_url(latitud, longitud)
+    response = requests.get(url, timeout=12)
+    response.raise_for_status()
+    return response.json()
+
+
+def safe_fetch_json(url, params=None):
+    """Consulta JSON sin detener el dashboard si el endpoint falla."""
+    try:
+        response = requests.get(url, params=params or {}, timeout=20)
+        response.raise_for_status()
+        return response.json()
+    except Exception as exc:
+        return {"error": str(exc), "url": url, "params": params or {}}
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_geoglows_package_cached(base_url, fecha_str, comid, refresh_key=0):
+    """
+    Consulta GEOGLOWS en paralelo lógico para que el tablero tenga datos nacionales
+    disponibles mientras Open-Meteo y Windy se actualizan por coordenadas.
+
+    Nota: la mayoría de endpoints públicos GEOGLOWS son nacionales o por COMID,
+    no por latitud/longitud. Por eso cambian con fecha/COMID, no con coordenadas.
+    """
+    base_url = base_url.rstrip("/")
+    paquete = {
+        "fuente": "INAMHI / GEOGLOWS Ecuador",
+        "base_url": base_url,
+        "fecha": fecha_str,
+        "comid": comid,
+        "alertas": {},
+        "hotspots": {},
+        "capas": {
+            "precipitacion_diaria": f"{base_url}/daily-precipitation",
+            "dias_sin_precipitacion": f"{base_url}/days-without-precipitation",
+            "precipitacion_3_dias": f"{base_url}/3days-precipitation",
+            "humedad_suelo": f"{base_url}/soil-moisture",
+        },
+        "comid_csv": {},
+    }
+
+    for nombre, endpoint in {
+        "inundacion": "geoglows-flood-warnings",
+        "caudal": "geoglows-streamflow-warnings",
+        "nivel_agua": "geoglows-waterlevel-warnings",
+    }.items():
+        paquete["alertas"][nombre] = safe_fetch_json(
+            f"{base_url}/{endpoint}",
+            params={"date": fecha_str},
+        )
+
+    for nombre, endpoint in {
+        "firms_24h": "firms-data-24",
+        "goes_hotspots": "goes-hotspots",
+    }.items():
+        paquete["hotspots"][nombre] = safe_fetch_json(f"{base_url}/{endpoint}")
+
+    if comid:
+        paquete["comid_csv"] = {
+            "forecast_csv_url": f"{base_url}/get-forecast-csv?comid={comid}&date={fecha_str}",
+            "historical_csv_url": f"{base_url}/get-historical-simulation-csv?comid={comid}",
+        }
+
+    return paquete
+
+
+def count_json_records(obj):
+    """Cuenta registros aproximados en listas JSON anidadas para métricas rápidas."""
+    if isinstance(obj, list):
+        return len(obj)
+    if isinstance(obj, dict):
+        if "error" in obj:
+            return None
+        total = 0
+        found_list = False
+        for value in obj.values():
+            if isinstance(value, list):
+                total += len(value)
+                found_list = True
+            elif isinstance(value, dict):
+                nested = count_json_records(value)
+                if nested is not None:
+                    total += nested
+                    found_list = True
+        return total if found_list else 0
+    return 0
+
+
+def geoglows_metric_value(paquete, grupo, clave):
+    """Devuelve texto corto para mostrar estado de GEOGLOWS."""
+    data = paquete.get(grupo, {}).get(clave, {})
+    if isinstance(data, dict) and "error" in data:
+        return "Error"
+    total = count_json_records(data)
+    if total is None:
+        return "Error"
+    return str(total)
+
+
+def render_fuentes_estado(latitud, longitud, geoglows_paquete=None):
+    """Muestra un resumen visual de las tres fuentes trabajando al mismo tiempo."""
+    geoglows_title = "GEOGLOWS activo" if geoglows_paquete else "GEOGLOWS opcional"
+    geoglows_caption = "Datos nacionales/por COMID actualizados con fecha/COMID" if geoglows_paquete else "Actívalo para alertas, hotspots y capas Ecuador"
+    st.markdown(
+        f"""
+        <div class="status-grid">
+            <div class="source-card">
+                <div class="source-title"><span class="pulse-dot"></span> Open-Meteo activo</div>
+                <div class="source-caption">Series horarias por coordenada: {latitud:.4f}, {longitud:.4f}</div>
+            </div>
+            <div class="source-card">
+                <div class="source-title"><span class="pulse-dot"></span> Windy activo</div>
+                <div class="source-caption">Mapas meteorológicos centrados en la ubicación seleccionada.</div>
+            </div>
+            <div class="source-card">
+                <div class="source-title"><span class="pulse-dot"></span> {geoglows_title}</div>
+                <div class="source-caption">{geoglows_caption}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+def render_windy_iframe_map(latitud, longitud, overlay, height=430, zoom=7, product=None, level="surface"):
+    """Muestra un mapa Windy embebido para una capa específica.
+
+    Se usa Windy para todos los mapas del módulo climático:
+    - temp: temperatura
+    - rain: precipitación prevista
+    - radar: lluvia/radar reciente
+    - rh: humedad relativa, usada como apoyo visual para sequía
+    """
+    if product is None:
+        product = "radar" if overlay == "radar" else "ecmwf"
+
+    windy_iframe = f"""
+    <iframe
+    src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom={zoom}&overlay={overlay}&product={product}&level={level}&lat={latitud}&lon={longitud}"
+    width="100%" height="{height}" frameborder="0" style="border-radius: 20px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);">
+    </iframe>
+    """
+    st.components.v1.html(windy_iframe, height=height + 15)
+
+
+def render_rainviewer_map(latitud, longitud, height=430, zoom=7):
+    """Muestra radar de lluvia RainViewer sobre Leaflet."""
+    map_id = "map_rainviewer_lluvias"
+    html = f"""
+    <div id="{map_id}" style="height: {height}px; width: 100%; border-radius: 20px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);"></div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+    var map = L.map('{map_id}').setView([{latitud}, {longitud}], {zoom});
+
+    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+        maxZoom: 18,
+        attribution: 'OpenStreetMap'
+    }}).addTo(map);
+
+    L.marker([{latitud}, {longitud}]).addTo(map)
+      .bindPopup('Punto de monitoreo');
+
+    fetch('https://api.rainviewer.com/public/weather-maps.json')
+      .then(response => response.json())
+      .then(data => {{
+          var frames = data.radar && data.radar.past ? data.radar.past : [];
+          if (frames.length > 0) {{
+              var lastFrame = frames[frames.length - 1];
+              var radarUrl = data.host + lastFrame.path + '/256/{{z}}/{{x}}/{{y}}/2/1_1.png';
+
+              L.tileLayer(radarUrl, {{
+                  opacity: 0.65,
+                  attribution: 'RainViewer'
+              }}).addTo(map);
+          }}
+      }});
+    </script>
+    """
+    st.components.v1.html(html, height=height + 20)
+
+
+def render_custom_sequia_map(latitud, longitud, nivel_sequia, suelo_promedio, dias_secos, height=430, zoom=8):
+    """Muestra mapa local de riesgo de sequía calculado desde datos del dashboard."""
+    colores = {
+        "Alto": "#e74c3c",
+        "Medio": "#f39c12",
+        "Bajo": "#2ecc71",
+    }
+    color = colores.get(nivel_sequia, "#3498db")
+    map_id = "map_sequia_local"
+
+    html = f"""
+    <div id="{map_id}" style="height: {height}px; width: 100%; border-radius: 20px; box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);"></div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+    var map = L.map('{map_id}').setView([{latitud}, {longitud}], {zoom});
+
+    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
+        maxZoom: 18,
+        attribution: 'OpenStreetMap'
+    }}).addTo(map);
+
+    var circle = L.circle([{latitud}, {longitud}], {{
+        color: '{color}',
+        fillColor: '{color}',
+        fillOpacity: 0.35,
+        radius: 18000
+    }}).addTo(map);
+
+    circle.bindPopup(
+        '<b>Riesgo de sequía: {nivel_sequia}</b><br>' +
+        'Humedad del suelo: {suelo_promedio:.3f} m³/m³<br>' +
+        'Días secos estimados: {dias_secos}'
+    );
+
+    L.marker([{latitud}, {longitud}]).addTo(map)
+      .bindPopup('Punto de monitoreo climático');
+    </script>
+    """
+    st.components.v1.html(html, height=height + 20)
+
+
+def mostrar_tabla_datos(df, columnas, titulo="Datos usados en la vista"):
+    """Muestra las últimas 24 filas relevantes para que el mapa tenga respaldo numérico."""
+    with st.expander(titulo):
+        st.dataframe(
+            df[columnas].tail(24),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+
+# ==========================================
+# 1. CONFIGURACIÓN INICIAL Y RUTAS
+# ==========================================
+BASE_DIR = Path(__file__).resolve().parent
+sys.path.append(str(BASE_DIR))
+
+st.set_page_config(
+    page_title="Observatorio Hidrometeorológico Integrado", 
+    page_icon="🌎",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+apply_professional_theme()
+render_hero()
+
+# ==========================================
+# 2. CONTROL DE NAVEGACIÓN (BARRA LATERAL)
+# ==========================================
+st.sidebar.markdown(
+    """
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-title">🌎 Climate Command Center</div>
+        <div class="sidebar-brand-caption">Controla ubicación, fuentes de datos y módulos del observatorio.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# Variable clave para alternar entre las vistas
+modo_dashboard = st.sidebar.radio(
+    "Selecciona el módulo operativo:",
+    ["Tiempo Real (Open-Meteo + Windy + GEOGLOWS)", "Histórico (Archivos Locales/Cargados)"]
+)
+
+st.sidebar.markdown("---")
+
+# ==========================================
+# MÓDULO 1: TIEMPO REAL (Open-Meteo + Windy)
+# ==========================================
+if modo_dashboard == "Tiempo Real (Open-Meteo + Windy + GEOGLOWS)":
+    st.sidebar.subheader("📍 Ubicación de monitoreo")
+    # Coordenadas por defecto (Región Sur)
+    latitud = st.sidebar.number_input("Latitud de monitoreo", value=-3.2600, format="%.4f")
+    longitud = st.sidebar.number_input("Longitud de monitoreo", value=-79.7360, format="%.4f")
+    
+    # Selector de capa fuera del fragmento para evitar recargas innecesarias
+    capa = st.sidebar.selectbox(
+        "Capa Satelital (Windy):",
+        ["rain", "temp", "wind", "clouds"],
+        index=0
+    )
+
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("🇪🇨 INAMHI / GEOGLOWS")
+    activar_geoglows = st.sidebar.checkbox(
+        "Activar descargas GEOGLOWS Ecuador",
+        value=True
+    )
+    geoglows_base_url = st.sidebar.text_input(
+        "Base URL GEOGLOWS",
+        value="https://inamhi.geoglows.org/api/geoglows"
+    ).rstrip("/")
+    fecha_geoglows = st.sidebar.date_input(
+        "Fecha para alertas GEOGLOWS",
+        value=date.today()
+    )
+    comid_geoglows = st.sidebar.text_input(
+        "COMID río/estación GEOGLOWS (opcional)",
+        value=""
+    ).strip()
+
+    st.sidebar.markdown("---")
+    st.sidebar.subheader("⚡ Sincronización")
+    intervalo_actualizacion = st.sidebar.slider(
+        "Actualizar automáticamente cada",
+        min_value=30,
+        max_value=300,
+        value=60,
+        step=30,
+        help="Cuando cambias latitud/longitud, Streamlit actualiza todo inmediatamente. Este intervalo solo refresca datos en segundo plano."
+    )
+
+    if "refresh_key" not in st.session_state:
+        st.session_state.refresh_key = 0
+
+    if st.sidebar.button("🔄 Actualizar ahora", use_container_width=True):
+        st.session_state.refresh_key += 1
+        st.cache_data.clear()
+        st.rerun()
+
+    url_api = build_open_meteo_url(latitud, longitud)
+
+    # =========================================================
+    # FRAGMENTO DE ALTA VELOCIDAD (Aísla la latencia de la API)
+    # =========================================================
+    @st.fragment(run_every=f"{intervalo_actualizacion}s") # Se auto-actualiza según la barra lateral
+    def renderizar_modulo_tiempo_real(latitud, longitud, capa, geoglows_base_url, fecha_geoglows, comid_geoglows, activar_geoglows, refresh_key):
+        with st.spinner("Actualizando Open-Meteo, Windy y GEOGLOWS..."):
+            try:
+                datos = fetch_open_meteo_cached(latitud, longitud, refresh_key)
+            except Exception as e:
+                st.error(f"Fallo consultando Open-Meteo para la ubicación seleccionada: {e}")
+                return
+
+            geoglows_paquete = None
+            if activar_geoglows:
+                try:
+                    geoglows_paquete = fetch_geoglows_package_cached(
+                        geoglows_base_url,
+                        str(fecha_geoglows),
+                        comid_geoglows,
+                        refresh_key,
+                    )
+                except Exception as e:
+                    geoglows_paquete = {"error": str(e)}
+
+        render_section_header(
+            "Monitoreo en tiempo real",
+            "Al cambiar latitud o longitud, se recalculan los gráficos Open-Meteo y se recentran todos los mapas Windy. GEOGLOWS se actualiza por fecha y COMID porque sus endpoints públicos son nacionales o por tramo hidrológico.",
+            kicker="Fuentes sincronizadas"
+        )
+        render_fuentes_estado(latitud, longitud, geoglows_paquete if activar_geoglows else None)
+
+        # Procesamiento inmediato de DataFrames
+        temp_actual = datos["current"]["temperature_2m"]
+        humedad_actual = datos["current"]["relative_humidity_2m"]
+        lluvia_actual = datos["current"]["precipitation"]
+
+        df_tr = pd.DataFrame({
+            "Fecha": pd.to_datetime(datos["hourly"]["time"]),
+            "Temperatura (°C)": datos["hourly"]["temperature_2m"],
+            "Precipitación (mm)": datos["hourly"]["precipitation"],
+            "Lluvia (mm)": datos["hourly"]["rain"],
+            "Humedad del Suelo (m³/m³)": datos["hourly"]["soil_moisture_0_to_10cm"]
+        })
+
+        lluvia_total = df_tr["Precipitación (mm)"].sum()
+        df_tr["Lluvia Acumulada"] = df_tr["Precipitación (mm)"].cumsum()
+        dias_secos = round((df_tr["Precipitación (mm)"] == 0).sum() / 24, 1)
+        suelo_promedio = df_tr["Humedad del Suelo (m³/m³)"].mean()
+
+        # --- DISTRIBUCIÓN EN MATRIZ SIMÉTRICA (FILA 1) ---
+        col_izq, col_der = st.columns([1.2, 1.3], gap="large")
+
+        with col_izq:
+            st.markdown("### 🌡️ Estado de la estación virtual")
+            
+            # Alertas compactas dentro de la misma columna
+            if lluvia_actual > 15:
+                insight_box(f"🚨 <b>Inundación:</b> lluvia extrema ({lluvia_actual} mm).", "high")
+            elif suelo_promedio < 0.18:
+                insight_box(f"🍂 <b>Estrés hídrico:</b> suelo crítico ({suelo_promedio:.2f} m³/m³).", "medium")
+            else:
+                insight_box("✅ <b>Condiciones estables:</b> sin señales críticas inmediatas.", "low")
+
+            # Cuadrícula interna de KPIs
+            kpi1, kpi2 = st.columns(2)
+            with kpi1:
+                st.metric("Temperatura", f"{temp_actual:.1f} °C")
+                st.metric("Lluvia Horaria", f"{lluvia_actual:.2f} mm")
+            with kpi2:
+                st.metric("Humedad Aire", f"{humedad_actual:.1f} %")
+                st.metric("Días Secos (7d)", f"{dias_secos}")
+
+        with col_der:
+            st.subheader("🗺️ Radar Satelital")
+            # El mapa de Windy lee las coordenadas reactivamente
+            windy_iframe = f"""
+            <iframe
+            src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay={capa}&product=ecmwf&level=surface&lat={latitud}&lon={longitud}"
+            width="100%" height="240" frameborder="0">
+            </iframe>
+            """
+            st.components.v1.html(windy_iframe, height=250)
+
+        st.markdown("---")
+
+        # --- DETALLE DE GRÁFICOS (FILA 2) ---
+        # Se reemplaza la vista anterior de 3 pestañas por 4 variables claras:
+        # Temperatura, Precipitación, Lluvias y Sequía.
+        render_section_header(
+            "Monitoreo visual: temperatura, precipitación, lluvias y sequía",
+            "Resumen visual de las variables principales para interpretar rápidamente calor, lluvia reciente y posible estrés hídrico.",
+            kicker="Variables climáticas"
+        )
+
+        # Cálculos adicionales para las tarjetas y gráficos
+        temp_promedio = df_tr["Temperatura (°C)"].mean()
+        temp_max = df_tr["Temperatura (°C)"].max()
+        temp_min = df_tr["Temperatura (°C)"].min()
+
+        precipitacion_total = df_tr["Precipitación (mm)"].sum()
+        precipitacion_max = df_tr["Precipitación (mm)"].max()
+
+        lluvia_total = df_tr["Lluvia (mm)"].sum()
+        lluvia_max = df_tr["Lluvia (mm)"].max()
+        horas_con_lluvia = int((df_tr["Lluvia (mm)"] > 0).sum())
+        df_tr["Lluvia Acumulada"] = df_tr["Lluvia (mm)"].cumsum()
+
+        suelo_min = df_tr["Humedad del Suelo (m³/m³)"].min()
+        suelo_max = df_tr["Humedad del Suelo (m³/m³)"].max()
+
+        # Diagnóstico simple de sequía para hacerlo entendible visualmente
+        if suelo_promedio < 0.15 or dias_secos >= 5:
+            nivel_sequia = "Alto"
+            mensaje_sequia = "🍂 Riesgo alto: humedad del suelo baja o varios días sin lluvia."
+        elif suelo_promedio < 0.25 or dias_secos >= 3:
+            nivel_sequia = "Medio"
+            mensaje_sequia = "⚠️ Riesgo medio: conviene vigilar la humedad del suelo y la lluvia acumulada."
+        else:
+            nivel_sequia = "Bajo"
+            mensaje_sequia = "✅ Riesgo bajo: condiciones hídricas relativamente estables."
+
+        # Tarjetas superiores: una tarjeta por variable
+        card_temp, card_precip, card_lluvia, card_sequia = st.columns(4)
+
+        with card_temp:
+            metric_card("Temperatura", f"{temp_actual:.1f} °C", f"Promedio {temp_promedio:.1f} °C · Máx {temp_max:.1f} °C", "🌡️", "medium" if temp_max >= 30 else "low")
+
+        with card_precip:
+            metric_card("Precipitación", f"{precipitacion_total:.2f} mm", f"Pico horario {precipitacion_max:.2f} mm", "🌧️", "high" if precipitacion_total >= 50 else "medium" if precipitacion_total <= 2 else "low")
+
+        with card_lluvia:
+            metric_card("Lluvias", f"{lluvia_total:.2f} mm", f"Horas con lluvia {horas_con_lluvia} · Máx {lluvia_max:.2f} mm", "☔", "medium" if horas_con_lluvia == 0 else "low")
+
+        with card_sequia:
+            metric_card("Sequía", nivel_sequia, f"Suelo prom. {suelo_promedio:.3f} m³/m³ · Días secos {dias_secos}", "🍂", "high" if nivel_sequia == "Alto" else "medium" if nivel_sequia == "Medio" else "low")
+
+        insight_box(mensaje_sequia, "high" if nivel_sequia == "Alto" else "medium" if nivel_sequia == "Medio" else "low")
+
+        if activar_geoglows and geoglows_paquete:
+            st.markdown("#### 🇪🇨 Resumen GEOGLOWS Ecuador")
+            g1, g2, g3, g4 = st.columns(4)
+            with g1:
+                st.metric("Alertas inundación", geoglows_metric_value(geoglows_paquete, "alertas", "inundacion"))
+            with g2:
+                st.metric("Alertas caudal", geoglows_metric_value(geoglows_paquete, "alertas", "caudal"))
+            with g3:
+                st.metric("Alertas nivel agua", geoglows_metric_value(geoglows_paquete, "alertas", "nivel_agua"))
+            with g4:
+                st.metric("Hotspots FIRMS 24h", geoglows_metric_value(geoglows_paquete, "hotspots", "firms_24h"))
+
+        with st.expander("🗺️ Capas Windy usadas en cada variable", expanded=False):
+            st.markdown(
+                """
+                - **Temperatura:** `temp`
+                - **Precipitación:** `rain`
+                - **Lluvias:** `radar`
+                - **Sequía:** `rh` como mapa de humedad relativa; el diagnóstico se calcula con humedad del suelo y días secos.
+                """
+            )
+
+        # Pestañas principales solicitadas
+        tab_temp, tab_precip, tab_lluvia, tab_sequia = st.tabs(
+            ["🌡️ Temperatura", "🌧️ Precipitación", "☔ Lluvias", "🍂 Sequía"]
+        )
+
+        with tab_temp:
+            st.markdown("### 🌡️ Temperatura: mapa + datos")
+            col_mapa, col_info = st.columns([2.2, 1], gap="large")
+
+            with col_mapa:
+                st.caption("Mapa Windy con capa de temperatura superficial.")
+                render_windy_iframe_map(latitud, longitud, overlay="temp", height=420, zoom=8)
+
+            with col_info:
+                st.markdown("##### Datos visibles")
+                st.metric("Temperatura actual", f"{temp_actual:.1f} °C")
+                st.metric("Promedio 7 días + pronóstico", f"{temp_promedio:.1f} °C")
+                st.metric("Máxima", f"{temp_max:.1f} °C")
+                st.metric("Mínima", f"{temp_min:.1f} °C")
+                if temp_max >= 30:
+                    st.warning("Temperatura alta: posible estrés térmico.")
+                else:
+                    st.success("Temperatura sin señal crítica alta.")
+                st.caption("Fuente simultánea: Open-Meteo calcula los datos; Windy muestra el mapa. GEOGLOWS no entrega temperatura directa por lat/lon en estos endpoints públicos.")
+
+            fig_temp = px.line(
+                df_tr,
+                x="Fecha",
+                y="Temperatura (°C)",
+                markers=True,
+                title="Evolución horaria de temperatura",
+                height=330,
+            )
+            fig_temp.add_hline(
+                y=temp_promedio,
+                line_dash="dash",
+                annotation_text="Promedio",
+            )
+            fig_temp.update_layout(
+                margin=dict(l=20, r=20, t=50, b=20),
+                yaxis_title="Temperatura (°C)",
+                xaxis_title="Fecha",
+            )
+            style_plotly(fig_temp)
+            st.plotly_chart(fig_temp, use_container_width=True, config={"displayModeBar": False})
+            mostrar_tabla_datos(
+                df_tr,
+                ["Fecha", "Temperatura (°C)"],
+                "Ver datos horarios de temperatura",
+            )
+
+        with tab_precip:
+            st.markdown("### 🌧️ Precipitación: mapa + datos")
+            col_mapa, col_info = st.columns([2.2, 1], gap="large")
+
+            with col_mapa:
+                st.caption("Mapa Windy con capa de precipitación prevista/acumulada según el modelo meteorológico.")
+                render_windy_iframe_map(latitud, longitud, overlay="rain", height=420, zoom=8)
+
+            with col_info:
+                st.markdown("##### Datos visibles")
+                st.metric("Precipitación acumulada", f"{precipitacion_total:.2f} mm")
+                st.metric("Pico horario", f"{precipitacion_max:.2f} mm")
+                st.metric("Lluvia horaria actual", f"{lluvia_actual:.2f} mm")
+                if precipitacion_total <= 2:
+                    st.warning("Precipitación muy baja: posible déficit hídrico.")
+                elif precipitacion_total >= 50:
+                    st.error("Precipitación alta: revisar riesgo de crecidas o inundaciones.")
+                else:
+                    st.success("Precipitación en rango intermedio.")
+
+                if activar_geoglows and geoglows_paquete:
+                    st.markdown("##### GEOGLOWS")
+                    st.metric("Alertas de caudal", geoglows_metric_value(geoglows_paquete, "alertas", "caudal"))
+                    st.link_button(
+                        "Abrir capa precipitación diaria",
+                        geoglows_paquete.get("capas", {}).get("precipitacion_diaria", f"{geoglows_base_url}/daily-precipitation"),
+                        use_container_width=True,
+                    )
+
+            fig_precip = px.bar(
+                df_tr,
+                x="Fecha",
+                y="Precipitación (mm)",
+                title="Precipitación horaria",
+                height=330,
+            )
+            fig_precip.update_layout(
+                margin=dict(l=20, r=20, t=50, b=20),
+                yaxis_title="Precipitación (mm)",
+                xaxis_title="Fecha",
+            )
+            style_plotly(fig_precip)
+            st.plotly_chart(fig_precip, use_container_width=True, config={"displayModeBar": False})
+            mostrar_tabla_datos(
+                df_tr,
+                ["Fecha", "Precipitación (mm)"],
+                "Ver datos horarios de precipitación",
+            )
+
+        with tab_lluvia:
+            st.markdown("### ☔ Lluvias: mapa Windy + datos")
+            col_mapa, col_info = st.columns([2.2, 1], gap="large")
+
+            with col_mapa:
+                st.caption("Mapa Windy con capa de radar/lluvia reciente. Mantiene la misma fuente visual de mapas del dashboard.")
+                render_windy_iframe_map(
+                    latitud,
+                    longitud,
+                    overlay="radar",
+                    product="radar",
+                    height=420,
+                    zoom=8,
+                )
+
+            with col_info:
+                st.markdown("##### Datos visibles")
+                st.metric("Lluvia acumulada", f"{lluvia_total:.2f} mm")
+                st.metric("Horas con lluvia", f"{horas_con_lluvia}")
+                st.metric("Máxima horaria", f"{lluvia_max:.2f} mm")
+                st.caption("La línea acumulada permite ver si la lluvia fue puntual o sostenida.")
+
+                if activar_geoglows and geoglows_paquete:
+                    st.markdown("##### GEOGLOWS")
+                    st.metric("Alertas inundación", geoglows_metric_value(geoglows_paquete, "alertas", "inundacion"))
+                    st.link_button(
+                        "Abrir precipitación 3 días",
+                        geoglows_paquete.get("capas", {}).get("precipitacion_3_dias", f"{geoglows_base_url}/3days-precipitation"),
+                        use_container_width=True,
+                    )
+
+            fig_lluvia = go.Figure()
+            fig_lluvia.add_trace(
+                go.Bar(
+                    x=df_tr["Fecha"],
+                    y=df_tr["Lluvia (mm)"],
+                    name="Lluvia horaria",
+                )
+            )
+            fig_lluvia.add_trace(
+                go.Scatter(
+                    x=df_tr["Fecha"],
+                    y=df_tr["Lluvia Acumulada"],
+                    name="Lluvia acumulada",
+                    mode="lines",
+                    yaxis="y2",
+                )
+            )
+            fig_lluvia.update_layout(
+                title="Lluvia horaria y acumulada",
+                height=330,
+                yaxis=dict(title="Lluvia horaria (mm)"),
+                yaxis2=dict(
+                    title="Acumulado (mm)",
+                    overlaying="y",
+                    side="right",
+                ),
+                margin=dict(l=20, r=20, t=50, b=20),
+            )
+            style_plotly(fig_lluvia)
+            st.plotly_chart(fig_lluvia, use_container_width=True, config={"displayModeBar": False})
+            mostrar_tabla_datos(
+                df_tr,
+                ["Fecha", "Lluvia (mm)", "Lluvia Acumulada"],
+                "Ver datos horarios de lluvia",
+            )
+
+        with tab_sequia:
+            st.markdown("### 🍂 Sequía: mapa Windy + datos")
+            col_mapa, col_info = st.columns([2.2, 1], gap="large")
+
+            with col_mapa:
+                st.caption(
+                    "Mapa Windy con humedad relativa como apoyo visual. "
+                    "El riesgo de sequía se calcula con humedad del suelo y días secos del punto monitoreado."
+                )
+                render_windy_iframe_map(
+                    latitud,
+                    longitud,
+                    overlay="rh",
+                    product="ecmwf",
+                    height=420,
+                    zoom=8,
+                )
+
+            with col_info:
+                st.markdown("##### Datos visibles")
+                st.metric("Riesgo", nivel_sequia)
+                st.metric("Humedad promedio", f"{suelo_promedio:.3f} m³/m³")
+                st.metric("Días secos", f"{dias_secos}")
+                st.write(mensaje_sequia)
+
+                if activar_geoglows:
+                    st.markdown("##### Capas GEOGLOWS útiles")
+                    st.metric("Hotspots FIRMS 24h", geoglows_metric_value(geoglows_paquete, "hotspots", "firms_24h"))
+                    st.link_button(
+                        "Abrir humedad del suelo",
+                        geoglows_paquete.get("capas", {}).get("humedad_suelo", f"{geoglows_base_url}/soil-moisture"),
+                        use_container_width=True,
+                    )
+                    st.link_button(
+                        "Abrir días sin precipitación",
+                        geoglows_paquete.get("capas", {}).get("dias_sin_precipitacion", f"{geoglows_base_url}/days-without-precipitation"),
+                        use_container_width=True,
+                    )
+
+            col_gauge, col_linea = st.columns([1, 2], gap="large")
+
+            with col_gauge:
+                fig_gauge = go.Figure(
+                    go.Indicator(
+                        mode="gauge+number",
+                        value=suelo_promedio,
+                        title={"text": "Humedad del suelo", "font": {"size": 14}},
+                        gauge={
+                            "axis": {"range": [0, 0.5]},
+                            "bar": {"color": "#34495e"},
+                            "steps": [
+                                {"range": [0, 0.15], "color": "#e74c3c"},
+                                {"range": [0.15, 0.30], "color": "#f39c12"},
+                                {"range": [0.30, 0.50], "color": "#2ecc71"},
+                            ],
+                        },
+                    )
+                )
+                fig_gauge.update_layout(height=300, margin=dict(l=20, r=20, t=40, b=10))
+                fig_gauge.update_layout(paper_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter, Segoe UI, sans-serif", color=INK))
+                st.plotly_chart(fig_gauge, use_container_width=True, config={"displayModeBar": False})
+
+            with col_linea:
+                fig_sequia = px.line(
+                    df_tr,
+                    x="Fecha",
+                    y="Humedad del Suelo (m³/m³)",
+                    markers=True,
+                    title="Tendencia de humedad del suelo",
+                    height=300,
+                )
+                fig_sequia.add_hrect(
+                    y0=0,
+                    y1=0.15,
+                    opacity=0.15,
+                    annotation_text="Crítico",
+                    line_width=0,
+                )
+                fig_sequia.add_hrect(
+                    y0=0.15,
+                    y1=0.30,
+                    opacity=0.10,
+                    annotation_text="Vigilancia",
+                    line_width=0,
+                )
+                fig_sequia.update_layout(
+                    margin=dict(l=20, r=20, t=50, b=20),
+                    yaxis_title="Humedad del suelo (m³/m³)",
+                    xaxis_title="Fecha",
+                )
+                style_plotly(fig_sequia)
+                st.plotly_chart(fig_sequia, use_container_width=True, config={"displayModeBar": False})
+
+            mostrar_tabla_datos(
+                df_tr,
+                ["Fecha", "Humedad del Suelo (m³/m³)", "Precipitación (mm)"],
+                "Ver datos horarios usados para sequía",
+            )
+
+        # ==========================================
+        # DESCARGAS DE DATOS: OPEN-METEO + GEOGLOWS
+        # ==========================================
+        st.markdown("---")
+        render_section_header(
+            "Descarga de datos del dashboard",
+            "Puedes descargar los datos que alimentan las gráficas. Open-Meteo se descarga como CSV/JSON; GEOGLOWS se descarga como JSON, CSV o enlaces GeoTIFF según el producto.",
+            kicker="Evidencia técnica"
+        )
+
+        col_descarga_1, col_descarga_2 = st.columns(2)
+
+        with col_descarga_1:
+            st.markdown("#### 🌍 Open-Meteo")
+            st.download_button(
+                label="Descargar variables Open-Meteo en CSV",
+                data=dataframe_to_csv_bytes(df_tr),
+                file_name=f"open_meteo_{latitud}_{longitud}.csv",
+                mime="text/csv",
+                use_container_width=True,
+                key="download_openmeteo_csv",
+            )
+            st.download_button(
+                label="Descargar respuesta Open-Meteo en JSON",
+                data=json_to_bytes(datos),
+                file_name=f"open_meteo_{latitud}_{longitud}.json",
+                mime="application/json",
+                use_container_width=True,
+                key="download_openmeteo_json",
+            )
+            st.download_button(
+                label="Convertir JSON Open-Meteo a CSV",
+                data=json_to_csv_bytes(datos, dataset_name="open_meteo"),
+                file_name=f"open_meteo_json_convertido_{latitud}_{longitud}.csv",
+                mime="text/csv",
+                use_container_width=True,
+                key="download_openmeteo_json_to_csv",
+            )
+
+        with col_descarga_2:
+            st.markdown("#### 🇪🇨 INAMHI / GEOGLOWS Ecuador")
+            if not activar_geoglows:
+                st.info("Activa GEOGLOWS Ecuador en la barra lateral para mostrar sus descargas.")
+            else:
+                fecha_str = str(fecha_geoglows)
+
+                # Alertas GEOGLOWS: se agrupan en un solo JSON descargable
+                endpoints_alertas = {
+                    "inundacion_geoglows": "geoglows-flood-warnings",
+                    "caudal_geoglows": "geoglows-streamflow-warnings",
+                    "nivel_agua_geoglows": "geoglows-waterlevel-warnings",
+                }
+                paquete_alertas = {
+                    "fuente": "INAMHI / GEOGLOWS",
+                    "fecha": fecha_str,
+                    "base_url": geoglows_base_url,
+                    "alertas": {},
+                }
+
+                for nombre, endpoint in endpoints_alertas.items():
+                    try:
+                        paquete_alertas["alertas"][nombre] = fetch_json_cached(
+                            f"{geoglows_base_url}/{endpoint}",
+                            params_tuple({"date": fecha_str})
+                        )
+                    except Exception as exc:
+                        paquete_alertas["alertas"][nombre] = {"error": str(exc)}
+
+                st.download_button(
+                    label="Descargar alertas GEOGLOWS en JSON",
+                    data=json_to_bytes(paquete_alertas),
+                    file_name=f"geoglows_alertas_{fecha_str}.json",
+                    mime="application/json",
+                    use_container_width=True,
+                    key="download_geoglows_alertas_json",
+                )
+                st.download_button(
+                    label="Convertir alertas GEOGLOWS JSON a CSV",
+                    data=json_to_csv_bytes(paquete_alertas, dataset_name="geoglows_alertas"),
+                    file_name=f"geoglows_alertas_{fecha_str}.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="download_geoglows_alertas_csv",
+                )
+
+                # Hotspots FIRMS/GOES: útil para incendios y sequía
+                paquete_hotspots = {
+                    "fuente": "INAMHI / GEOGLOWS",
+                    "base_url": geoglows_base_url,
+                    "hotspots": {},
+                }
+                for nombre, endpoint in {
+                    "firms_24h": "firms-data-24",
+                    "goes_hotspots": "goes-hotspots",
+                }.items():
+                    try:
+                        paquete_hotspots["hotspots"][nombre] = fetch_json_cached(
+                            f"{geoglows_base_url}/{endpoint}",
+                            params_tuple()
+                        )
+                    except Exception as exc:
+                        paquete_hotspots["hotspots"][nombre] = {"error": str(exc)}
+
+                st.download_button(
+                    label="Descargar hotspots GEOGLOWS en JSON",
+                    data=json_to_bytes(paquete_hotspots),
+                    file_name="geoglows_hotspots.json",
+                    mime="application/json",
+                    use_container_width=True,
+                    key="download_geoglows_hotspots_json",
+                )
+                st.download_button(
+                    label="Convertir hotspots GEOGLOWS JSON a CSV",
+                    data=json_to_csv_bytes(paquete_hotspots, dataset_name="geoglows_hotspots"),
+                    file_name="geoglows_hotspots.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                    key="download_geoglows_hotspots_csv",
+                )
+
+        if activar_geoglows:
+            st.markdown("#### 🌊 Descargas por COMID GEOGLOWS")
+            if comid_geoglows:
+                col_comid_1, col_comid_2 = st.columns(2)
+
+                with col_comid_1:
+                    try:
+                        forecast_csv = fetch_binary_cached(
+                            f"{geoglows_base_url}/get-forecast-csv",
+                            params_tuple({"comid": comid_geoglows, "date": str(fecha_geoglows)})
+                        )
+                        st.download_button(
+                            label="Descargar pronóstico GEOGLOWS CSV",
+                            data=forecast_csv,
+                            file_name=f"geoglows_forecast_{comid_geoglows}_{fecha_geoglows}.csv",
+                            mime="text/csv",
+                            use_container_width=True,
+                            key="download_geoglows_forecast_csv",
+                        )
+                    except Exception as exc:
+                        st.warning(f"No se pudo preparar el CSV de pronóstico para el COMID {comid_geoglows}: {exc}")
+
+                with col_comid_2:
+                    try:
+                        historical_csv = fetch_binary_cached(
+                            f"{geoglows_base_url}/get-historical-simulation-csv",
+                            params_tuple({"comid": comid_geoglows})
+                        )
+                        st.download_button(
+                            label="Descargar histórico GEOGLOWS CSV",
+                            data=historical_csv,
+                            file_name=f"geoglows_historico_{comid_geoglows}.csv",
+                            mime="text/csv",
+                            use_container_width=True,
+                            key="download_geoglows_historical_csv",
+                        )
+                    except Exception as exc:
+                        st.warning(f"No se pudo preparar el CSV histórico para el COMID {comid_geoglows}: {exc}")
+            else:
+                st.info("Ingresa un COMID en la barra lateral para descargar pronóstico e histórico de caudal GEOGLOWS.")
+
+            with st.expander("🛰️ Enlaces de descarga de capas GeoTIFF GEOGLOWS"):
+                st.caption(
+                    "Estos productos suelen ser archivos raster GeoTIFF. "
+                    "Se abren como enlace directo para evitar cargar archivos pesados en memoria."
+                )
+                capas_geotiff = {
+                    "Precipitación diaria": "daily-precipitation",
+                    "Días sin precipitación": "days-without-precipitation",
+                    "Precipitación acumulada 3 días": "3days-precipitation",
+                    "Humedad del suelo": "soil-moisture",
+                }
+                for nombre_capa, endpoint in capas_geotiff.items():
+                    st.link_button(
+                        label=f"Descargar / abrir {nombre_capa}",
+                        url=f"{geoglows_base_url}/{endpoint}",
+                        use_container_width=True,
+                    )
+
+    # Invocación del fragmento
+    renderizar_modulo_tiempo_real(latitud, longitud, capa, geoglows_base_url, fecha_geoglows, comid_geoglows, activar_geoglows, st.session_state.refresh_key)
+
+# ==========================================
+# MÓDULO 2: HISTÓRICO (Archivos y Pipeline)
+# ==========================================
+else:
+    # Bloque try/except limpio para cargar tu pipeline personalizado
+    try:
+        from pipeline.ingestion import load_json, load_csv
+        from pipeline.validation import validar_estaciones
+        from pipeline.transformation import estaciones_to_dataframe, detectar_anomalias
+        pipeline_disponible = True
+    except Exception as e:
+        pipeline_disponible = False
+        st.error(f"Error cargando los módulos del pipeline: {e}")
+        st.stop()
+
+    st.sidebar.subheader("📂 Carga de Archivos Históricos")
+    uploaded_json = st.sidebar.file_uploader("Subir JSON de estaciones", type=["json"])
+    uploaded_csv = st.sidebar.file_uploader("Subir CSV de estaciones", type=["csv"])
+
+    df = None
+
+    # Lógica de Ingesta
+    if uploaded_json:
+        estaciones = load_json(uploaded_json)
+        if estaciones and validar_estaciones(estaciones):
+            df = estaciones_to_dataframe(estaciones)
+    elif uploaded_csv:
+        df = load_csv(uploaded_csv)
+    else:
+        archivo_json = BASE_DIR / "estaciones_consolidadas.json"
+        if not archivo_json.exists():
+            st.info(f"💡 El archivo histórico '{archivo_json.name}' no se encuentra en el directorio actual. Sube un archivo en la barra lateral.")
+        else:
+            with open(archivo_json, "r", encoding="utf-8") as f:
+                estaciones = json.load(f)
+            if validar_estaciones(estaciones):
+                df = estaciones_to_dataframe(estaciones)
+            else:
+                st.error("La estructura del JSON consolidado local no es válida.")
+
+    # Procesamiento si existen datos
+    if df is not None:
+        st.sidebar.subheader("🔍 Filtros de Información")
+        anio = st.sidebar.multiselect("Filtrar por Año", sorted(df["anio"].unique()))
+        est = st.sidebar.multiselect("Filtrar por Estación", df["estacion"].unique())
+
+        df_f = df[
+            df["anio"].isin(anio if anio else df["anio"]) &
+            df["estacion"].isin(est if est else df["estacion"])
+        ]
+
+        render_section_header("Descarga de datos históricos filtrados", "Exporta la vista depurada para análisis externo.", kicker="Histórico")
+        st.download_button(
+            label="Descargar histórico filtrado en CSV",
+            data=dataframe_to_csv_bytes(df_f),
+            file_name="historico_filtrado_dashboard.csv",
+            mime="text/csv",
+            use_container_width=True,
+            key="download_historico_filtrado_csv",
+        )
+        st.markdown("---")
+
+        render_section_header("Indicadores consolidados", "Resumen de estaciones y comportamiento SPI filtrado.", kicker="Histórico")
+        col_kpi1, col_kpi2 = st.columns(2)
+        with col_kpi1:
+            st.metric("Total de Estaciones Registradas", df_f["codigo"].nunique())
+        with col_kpi2:
+            st.metric("SPI Promedio Evaluado", round(df_f["spi"].mean(), 2))
+            
+        st.markdown("---")
+
+        render_section_header("Tendencia histórica del índice estandarizado de precipitación SPI", "Comparación anual por estación para detectar variabilidad y sequía meteorológica.", kicker="Análisis temporal") 
+        fig_spi = px.line(df_f, x="anio", y="spi", color="estacion", title="Evolución Histórica SPI")
+        style_plotly(fig_spi)
+        st.plotly_chart(fig_spi, use_container_width=True, config={"displayModeBar": False}) 
+
+        st.markdown("---")
+        
+        render_section_header("Diagnóstico de anomalías en estaciones", "Revisión de posibles valores atípicos o inconsistentes.", kicker="Calidad de datos")
+        if not df_f.empty:
+            anomalias = detectar_anomalias(df_f)
+            st.dataframe(anomalias, use_container_width=True) # use_container_width=True sigue siendo válido para st.dataframe
+            st.download_button(
+                label="Descargar anomalías en CSV",
+                data=dataframe_to_csv_bytes(anomalias),
+                file_name="anomalias_estaciones.csv",
+                mime="text/csv",
+                use_container_width=True,
+                key="download_anomalias_csv",
+            )
+        else:
+            st.warning("No hay datos disponibles para los filtros seleccionados.")

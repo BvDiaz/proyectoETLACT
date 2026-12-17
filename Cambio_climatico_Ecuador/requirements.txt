@@ -1,0 +1,10 @@
+# Dependencias fijadas (Fase 0 / Fase 1 de la Fase 2). Instalar con:
+#   python -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt
+requests==2.34.2
+pandas==2.3.3
+numpy==2.3.4
+xarray==2026.12.0        # lectura de NetCDF (ERA5)
+netCDF4==1.7.5.1.post1  # motor NetCDF4/HDF5
+cdsapi==0.7.7           # cliente del Climate Data Store (ERA5)
+pytest==9.1.1
+pytest-cov==7.0.0

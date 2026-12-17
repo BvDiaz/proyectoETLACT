@@ -1,0 +1,15 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+# la zona raw se versiona solo por su manifiesto, no por los datos pesados
+data/raw/*/*.json
+data/raw/*/*.txt
+data/raw/*/*.csv
+data/raw/*/*.nc
+# resultados regenerables
+data/curado/
